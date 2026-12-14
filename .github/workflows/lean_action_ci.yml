@@ -1,0 +1,20 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+      - name: Check axioms
+        shell: bash
+        run: |
+          lake env lean Check.lean | tee axioms.log
+          grep -qxF "'check' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
