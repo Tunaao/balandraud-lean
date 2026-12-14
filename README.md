@@ -1,10 +1,11 @@
-# Balandraud's theorem in Lean 4
+# Balandraud's theorems in Lean 4
 
 [![Lean Action CI](https://github.com/Tunaao/balandraud-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Tunaao/balandraud-lean/actions/workflows/lean_action_ci.yml)
 
-A complete Lean 4 / Mathlib proof of Balandraud's theorem on zero-sum-free sets in $\mathbb{Z}/p\mathbb{Z}$
-(Selfridge's conjecture). It formalizes the exact threshold for prime moduli in
-[Erdős problem #540](https://www.erdosproblems.com/540).
+Complete Lean 4 / Mathlib proofs of two theorems of Balandraud on subset sums in
+$\mathbb{Z}/p\mathbb{Z}$: the exact size of the largest zero-sum-free set (Selfridge's conjecture),
+which formalizes the exact threshold for prime moduli in
+[Erdős problem #540](https://www.erdosproblems.com/540), and the addition theorem it follows from.
 
 ## The theorem
 
@@ -28,6 +29,29 @@ theorem Balandraud.balandraud : Balandraud.statement
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 for Erdős #540: some nonempty `S ⊆ A` has `∑ S = 0`. The first conjunct is the upper bound. The
 second says it is attained (by $\{1,\dots,k\}$).
+
+## The addition theorem
+
+If $A \subseteq \mathbb{Z}/p\mathbb{Z}$ contains no pair $a, -a$ (so in particular $0 \notin A$),
+then the nonempty subsets of $A$ have at least $\min\{p, |A|(|A|+1)/2\}$ distinct sums, and all
+subsets, the empty one included, have at least $\min\{p, 1 + |A|(|A|+1)/2\}$. This is the main
+theorem of Balandraud's 2012 paper. The set $\{1,\dots,d\}$ shows that both bounds are sharp.
+
+```lean
+def statement_nonempty : Prop :=
+  ∀ p : ℕ, p.Prime → ∀ A : Finset (ZMod p), (∀ a ∈ A, -a ∉ A) →
+    min p (A.card * (A.card + 1) / 2) ≤ (nsums A).card
+
+def statement : Prop :=
+  ∀ p : ℕ, p.Prime → ∀ A : Finset (ZMod p), (∀ a ∈ A, -a ∉ A) →
+    min p (1 + A.card * (A.card + 1) / 2) ≤ (sums A).card
+```
+
+Here `nsums A` and `sums A` are the sets of sums of the nonempty subsets and of all subsets of `A`
+(`Balandraud/AdditionStatement.lean`). Both follow from a more general result proved in
+`Balandraud/Addition.lean`, Balandraud's 2017 theorem: for every $\alpha \ge 0$, the subsets with
+at least $\alpha$ elements have at least $\min\{p, |A|(|A|+1)/2 - \alpha(\alpha+1)/2 + 1\}$
+distinct sums (`card_sumsGE`).
 
 ## Background
 
@@ -59,10 +83,16 @@ Suppose $A$ is zero-sum-free with $d = |A|$ and $d(d+1) \ge 2p$.
    gives a point where $\bigl((L-m)^{p-1}-1\bigr)V \ne 0$. Decoding that point yields a nonempty
    subset of $A$ with sum $0$, a contradiction.
 
-The proof is `Balandraud.balandraud` in `Balandraud/Proof.lean` (about 1,600 lines). The only axioms used are the standard three:
+The proof is `Balandraud.balandraud` in `Balandraud/Proof.lean` (about 1,600 lines).
+`Balandraud/Addition.lean` (about 1,500 lines, self-contained) runs the same argument for every
+$\alpha$ and counts sums instead of looking for a zero sum. It proves
+`Balandraud.Addition.addition_nonempty` and `Balandraud.Addition.addition`. The only axioms used are
+the standard three:
 
 ```
 'check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'check_addition_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'check_addition' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 ## Building
@@ -76,7 +106,7 @@ lake build
 lake env lean Check.lean
 ```
 
-CI runs the same steps and fails unless the axiom list is exactly the three above.
+CI runs the same steps and fails unless each axiom list is exactly the three above.
 
 ## How it was made
 
@@ -91,7 +121,7 @@ checked each lemma numerically, and wrote the proof in parts. The workflow has f
 
 The mathematics is Balandraud's. This repository contributes the formal proof. A search in
 December 2026 (GitHub code search, formal-conjectures, Left to Solve, the Palomar registry) found
-no earlier Lean formalization of this theorem. Corrections are welcome.
+no earlier Lean formalization of either theorem. Corrections are welcome.
 
 ## Related formalizations
 

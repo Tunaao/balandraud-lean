@@ -18,3 +18,5 @@ jobs:
         run: |
           lake env lean Check.lean | tee axioms.log
           grep -qxF "'check' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
+          grep -qxF "'check_addition_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
+          grep -qxF "'check_addition' depends on axioms: [propext, Classical.choice, Quot.sound]" axioms.log
