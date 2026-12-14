@@ -1,6 +1,6 @@
 # Balandraud's theorems in Lean 4
 
-[![Lean Action CI](https://github.com/Tunaao/balandraud-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/Tunaao/balandraud-lean/actions/workflows/lean_action_ci.yml)
+[![Lean Action CI](https://github.com/tunaovul/balandraud-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/tunaovul/balandraud-lean/actions/workflows/lean_action_ci.yml)
 
 Complete Lean 4 / Mathlib proofs of two theorems of Balandraud on subset sums in
 $\mathbb{Z}/p\mathbb{Z}$: the exact size of the largest zero-sum-free set (Selfridge's conjecture),
